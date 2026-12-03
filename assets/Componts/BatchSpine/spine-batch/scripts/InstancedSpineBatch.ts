@@ -2,7 +2,9 @@ import {
     _decorator,
     Color,
     director,
+    Director,
     gfx,
+    isValid,
     Mat4,
     Material,
     renderer,
@@ -181,7 +183,8 @@ export class InstancedSpineBatch extends UIRenderable {
     private _largeFrameGroup: ActiveGroup = {
         frame: null, frames: [], versions: [], instances: [], premultipliedAlpha: false, sourceMaterial: null,
     };
-    private _materialCache: Record<string, renderer.MaterialInstance> = {};
+    /** 每种混合模式占两个槽位，按需创建非预乘和预乘透明度材质。 */
+    private readonly _materialCache: renderer.MaterialInstance[] = [];
     private _synchronizedFrames = new Map<object, AnimationFrame>();
     private _synchronizationLeaders = new Map<object, BatchedSpine>();
     private _relativeMatrixCache = new Map<BatchedSpine, Mat4>();
@@ -193,6 +196,8 @@ export class InstancedSpineBatch extends UIRenderable {
     private readonly _instanceScratch = new Float32Array(INSTANCE_FLOATS);
     private _scanCountdown = 0;
     private _instancingSupported = false;
+    /** 同一层只订阅一次本帧的绘制前事件。 */
+    private _isRefreshPending = false;
 
     public onEnable(): void {
         super.onEnable();
@@ -202,29 +207,56 @@ export class InstancedSpineBatch extends UIRenderable {
                 ? '[InstancedSpineBatch] 当前设备不支持 GPU Instancing，已切换到集中式 CPU 合批。'
                 : '[InstancedSpineBatch] 当前设备不支持 GPU Instancing，已回退到独立 BatchedSpine。');
         }
-        this.refreshInstances();
+        this.requestRefreshInstances();
     }
 
     public onDisable(): void {
+        this._cancelPendingRefresh();
         this._releaseInstances();
         super.onDisable();
     }
 
     public onDestroy(): void {
         this._releaseInstances();
+
         for (let i = 0; i < this._slots.length; i++) {
             this._slots[i].destroy();
         }
         this._slots.length = 0;
-        for (const key in this._materialCache) {
-            this._materialCache[key].destroy();
+
+        for (const material of this._materialCache) {
+            material?.destroy();
         }
-        this._materialCache = {};
+        this._materialCache.length = 0;
+
         super.onDestroy();
     }
 
-    /** 对象池创建或移除 Spine 后调用；组件启用时也会自动执行一次。 */
+    /** 成员或模型变化时调用，在绘制前按最终层级刷新一次。 */
+    public requestRefreshInstances(): void {
+        if (this._isRefreshPending || !this.enabled || !this.node.activeInHierarchy) return;
+
+        this._isRefreshPending = true;
+        director.once(Director.EVENT_BEFORE_DRAW, this._refreshBeforeDraw, this);
+    }
+
+    private _refreshBeforeDraw(): void {
+        this._isRefreshPending = false;
+        if (this.enabledInHierarchy && isValid(this, true) && isValid(this.node, true)) {
+            this.refreshInstances();
+        }
+    }
+
+    private _cancelPendingRefresh(): void {
+        if (!this._isRefreshPending) return;
+
+        director.off(Director.EVENT_BEFORE_DRAW, this._refreshBeforeDraw, this);
+        this._isRefreshPending = false;
+    }
+
+    /** 立即同步合批成员；同时满足此前排队的刷新请求。 */
     public refreshInstances(): void {
+        this._cancelPendingRefresh();
         if (!this._canManageInstances()) {
             this._releaseInstances();
             this._instances.length = 0;
@@ -1249,8 +1281,9 @@ export class InstancedSpineBatch extends UIRenderable {
     }
 
     private _getMaterial(blendMode: number, pma: boolean): renderer.MaterialInstance {
-        const key = `${blendMode}/${pma ? 1 : 0}`;
-        let material = this._materialCache[key];
+        // 最低位区分 PMA，避免每个渲染分段都拼接字符串。
+        const materialIndex = (blendMode << 1) | (pma ? 1 : 0);
+        let material = this._materialCache[materialIndex];
         if (material) {
             return material;
         }
@@ -1291,7 +1324,7 @@ export class InstancedSpineBatch extends UIRenderable {
                 }],
             },
         });
-        this._materialCache[key] = material;
+        this._materialCache[materialIndex] = material;
         return material;
     }
 
