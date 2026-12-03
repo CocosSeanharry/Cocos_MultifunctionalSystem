@@ -1,29 +1,56 @@
 # Cocos 多功能工具集
 
-Cocos Creator **3.5.2** 工程，收录寻路、渲染合批、列表、UI 组件与通用工具。各模块独立放在 `assets/` 下，可按目录拷到业务工程使用。
+Cocos Creator **3.5.2** 工程，按性能优化、UI 组件、其他系统和基础工具收录。各模块独立放在 `assets/` 下，可按目录拷到业务工程使用。
 
 UI 组件集中在 `assets/Componts`。Spine 合批在 3.5.2 上验证过；其他小版本请自行回归。
 
 ## 模块一览
 
-| 模块            | 目录                                       | 示例                                 | 说明                           |
-| ------------- | ---------------------------------------- | ---------------------------------- | ---------------------------- |
-| JPS 寻路        | `assets/JPS`                             | `JPS/JPS.scene`                    | JPS 跳点寻路，开放列表用二叉最小堆          |
-| Spine 合批      | `assets/Componts/BatchSpine/spine-batch` | `demo/SpineTest.scene`             | CPU 合批 + GPU Instancing      |
-| 滚动列表合批        | `assets/BatchScrollView`                 | `BatchScrollView.scene`            | 图文分层，降低列表 DrawCall           |
-| 虚拟滚动列表        | `assets/VScrollView`                     | `Sences/VScrollViewTest.scene`     | 可视区复用 + 渲染分层                 |
-| Label 分离合批    | `assets/ViewBatch`                       | —                                  | 把界面 Label 抽到同一层              |
-| 矩形裁剪          | `assets/Componts/RectMask`               | `RectMask/RectMask.scene`          | 改顶点和 UV 裁掉视口外区域，避免 Mask 打断合批 |
-| TiledMap 共享剔除 | `assets/Componts/TiledMap`               | —                                  | 多层共用首层视口剔除结果                 |
-| 红点系RT统        | `assets/RedPoint`                        | `RedPoint/RedPoint.scene`          | 树形红点，父节点自动汇总                 |
-| 圆形头像遮罩        | `assets/HeadShader`                      | —                                  | Shader 圆形裁切，可调半径与羽化          |
-| 伸缩面板          | `assets/Componts/ExpandablePanel`        | 见模块 README                         | 改变根节点长度，Mask 逐步露出 Item       |
-| 进度滑条          | `assets/Componts/Slider`                 | `SliderProgress_Horizontal.prefab` | 横/竖滑条，支持步长与编辑器预览             |
-| 页签切换          | `assets/Componts/Toggle`                 | —                                  | 自定义 Toggle，切换前可拦截            |
-| 位图字体          | `assets/Componts/BitmapFont`             | —                                  | 给 Label 套 LabelAtlas         |
-| 引擎扩展          | `assets/CocosExtends.ts`                 | —                                  | Node / Spine 常用原型方法          |
-| 通用工具          | `assets/Utils`                           | —                                  | 向量转换、坐标打包、服务器时钟              |
-| 性能笔记          | `assets/Knowledge`                       | —                                  | 坐标 Key 零 GC 写法               |
+后面的章节仍按原顺序展开。分类只看这个模块主要解决什么问题。
+
+### 性能优化
+
+合批、视口剔除、列表复用，以及少分配的写法。
+
+| 模块 | 目录 | 示例 | 说明 |
+| --- | --- | --- | --- |
+| Spine 合批 | `assets/Componts/BatchSpine/spine-batch` | `demo/SpineTest.scene` | CPU 合批 + GPU Instancing |
+| 滚动列表合批 | `assets/BatchScrollView` | `BatchScrollView.scene` | 图文分层，降低列表 DrawCall |
+| 虚拟滚动列表 | `assets/VScrollView` | `Sences/VScrollViewTest.scene` | 可视区复用 + 渲染分层 |
+| Label 分离合批 | `assets/ViewBatch` | — | 把界面 Label 抽到同一层 |
+| 矩形裁剪 | `assets/Componts/RectMask` | `RectMask/RectMask.scene` | 改顶点和 UV 裁掉视口外区域，避免 Mask 打断合批 |
+| TiledMap 共享剔除 | `assets/Componts/TiledMap` | — | 多层共用首层视口剔除结果 |
+| 性能笔记 | `assets/Knowledge` | — | 坐标 Key 零 GC 写法 |
+
+### UI 组件
+
+挂在节点上使用的界面控件。
+
+| 模块 | 目录 | 示例 | 说明 |
+| --- | --- | --- | --- |
+| 圆形头像遮罩 | `assets/HeadShader` | — | Shader 圆形裁切，可调半径与羽化 |
+| 伸缩面板 | `assets/Componts/ExpandablePanel` | 见模块 README | 改变根节点长度，Mask 逐步露出 Item |
+| 进度滑条 | `assets/Componts/Slider` | `SliderProgress_Horizontal.prefab` | 横/竖滑条，支持步长与编辑器预览 |
+| 页签切换 | `assets/Componts/Toggle` | — | 自定义 Toggle，切换前可拦截 |
+| 位图字体 | `assets/Componts/BitmapFont` | — | 给 Label 套 LabelAtlas |
+
+### 其他系统
+
+自带数据和示例场景的业务模块。
+
+| 模块 | 目录 | 示例 | 说明 |
+| --- | --- | --- | --- |
+| JPS 寻路 | `assets/JPS` | `JPS/JPS.scene` | JPS 跳点寻路，开放列表用二叉最小堆 |
+| 红点系统 | `assets/RedPoint` | `RedPoint/RedPoint.scene` | 树形红点，父节点自动汇总 |
+
+### 基础工具
+
+引擎原型上的扩展，以及向量、坐标、时钟。
+
+| 模块 | 目录 | 示例 | 说明 |
+| --- | --- | --- | --- |
+| 引擎扩展 | `assets/CocosExtends.ts` | — | Node / Spine 常用原型方法 |
+| 通用工具 | `assets/Utils` | — | 向量转换、坐标打包、服务器时钟 |
 
 ---
 
