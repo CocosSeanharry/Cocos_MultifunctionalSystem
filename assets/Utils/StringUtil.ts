@@ -1,4 +1,3 @@
-import { oops } from "../Oops";
 
 /** 字符串工具 */
 export class StringUtil {
@@ -230,7 +229,7 @@ export class StringUtil {
      * @param length 
      * @returns 
      */
-    static decodeNickName(name: string, length: number): string {
-        return oops.netPlatform.service.doCodeNickName(name, length);
+    static decodeNickName(name: string, length: number) {
+        // return oops.netPlatform.service.doCodeNickName(name, length);
     }
 }

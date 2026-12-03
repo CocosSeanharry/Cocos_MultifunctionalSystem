@@ -6,23 +6,24 @@ UI 组件集中在 `assets/Componts`。Spine 合批在 3.5.2 上验证过；其�
 
 ## 模块一览
 
-| 模块 | 目录 | 示例 | 说明 |
-| --- | --- | --- | --- |
-| JPS 寻路 | `assets/JPS` | `JPS/JPS.scene` | JPS 跳点寻路，开放列表用二叉最小堆 |
-| Spine 合批 | `assets/Componts/BatchSpine/spine-batch` | `demo/SpineTest.scene` | CPU 合批 + GPU Instancing |
-| 滚动列表合批 | `assets/BatchScrollView` | `BatchScrollView.scene` | 图文分层，降低列表 DrawCall |
-| 虚拟滚动列表 | `assets/VScrollView` | `Sences/VScrollViewTest.scene` | 可视区复用 + 渲染分层 |
-| Label 分离合批 | `assets/ViewBatch` | — | 把界面 Label 抽到同一层 |
-| TiledMap 共享剔除 | `assets/Componts/TiledMap` | — | 多层共用首层视口剔除结果 |
-| 红点系统 | `assets/RedPoint` | `RedPoint/RedPoint.scene` | 树形红点，父节点自动汇总 |
-| 圆形头像遮罩 | `assets/HeadShader` | — | Shader 圆形裁切，可调半径与羽化 |
-| 伸缩面板 | `assets/Componts/ExpandablePanel` | 见模块 README | 改变根节点长度，Mask 逐步露出 Item |
-| 进度滑条 | `assets/Componts/Slider` | `SliderProgress_Horizontal.prefab` | 横/竖滑条，支持步长与编辑器预览 |
-| 页签切换 | `assets/Componts/Toggle` | — | 自定义 Toggle，切换前可拦截 |
-| 位图字体 | `assets/Componts/BitmapFont` | — | 给 Label 套 LabelAtlas |
-| 引擎扩展 | `assets/CocosExtends.ts` | — | Node / Spine 常用原型方法 |
-| 通用工具 | `assets/Utils` | — | 向量转换、坐标打包、服务器时钟 |
-| 性能笔记 | `assets/Knowledge` | — | 坐标 Key 零 GC 写法 |
+| 模块            | 目录                                       | 示例                                 | 说明                           |
+| ------------- | ---------------------------------------- | ---------------------------------- | ---------------------------- |
+| JPS 寻路        | `assets/JPS`                             | `JPS/JPS.scene`                    | JPS 跳点寻路，开放列表用二叉最小堆          |
+| Spine 合批      | `assets/Componts/BatchSpine/spine-batch` | `demo/SpineTest.scene`             | CPU 合批 + GPU Instancing      |
+| 滚动列表合批        | `assets/BatchScrollView`                 | `BatchScrollView.scene`            | 图文分层，降低列表 DrawCall           |
+| 虚拟滚动列表        | `assets/VScrollView`                     | `Sences/VScrollViewTest.scene`     | 可视区复用 + 渲染分层                 |
+| Label 分离合批    | `assets/ViewBatch`                       | —                                  | 把界面 Label 抽到同一层              |
+| 矩形裁剪          | `assets/Componts/RectMask`               | `RectMask/RectMask.scene`          | 改顶点和 UV 裁掉视口外区域，避免 Mask 打断合批 |
+| TiledMap 共享剔除 | `assets/Componts/TiledMap`               | —                                  | 多层共用首层视口剔除结果                 |
+| 红点系RT统        | `assets/RedPoint`                        | `RedPoint/RedPoint.scene`          | 树形红点，父节点自动汇总                 |
+| 圆形头像遮罩        | `assets/HeadShader`                      | —                                  | Shader 圆形裁切，可调半径与羽化          |
+| 伸缩面板          | `assets/Componts/ExpandablePanel`        | 见模块 README                         | 改变根节点长度，Mask 逐步露出 Item       |
+| 进度滑条          | `assets/Componts/Slider`                 | `SliderProgress_Horizontal.prefab` | 横/竖滑条，支持步长与编辑器预览             |
+| 页签切换          | `assets/Componts/Toggle`                 | —                                  | 自定义 Toggle，切换前可拦截            |
+| 位图字体          | `assets/Componts/BitmapFont`             | —                                  | 给 Label 套 LabelAtlas         |
+| 引擎扩展          | `assets/CocosExtends.ts`                 | —                                  | Node / Spine 常用原型方法          |
+| 通用工具          | `assets/Utils`                           | —                                  | 向量转换、坐标打包、服务器时钟              |
+| 性能笔记          | `assets/Knowledge`                       | —                                  | 坐标 Key 零 GC 写法               |
 
 ---
 
@@ -114,7 +115,31 @@ list.initData(data, this.showPrefab, size(600, 80), v2(0.5, 0.5));
 
 ---
 
-## 6. TiledMap 共享剔除
+## 6. 矩形裁剪
+
+`RectClippedSprite` 继承 `Sprite`，在提交 GPU 之前改四个顶点的位置和 UV，只露出与视口相交的部分。不挂 `Mask`，进出视口时不会切换模板状态、打断合批。
+
+本工程是 Creator **3.5.2**，用 `RectClippedSprite_V2`。`RectClippedSprite` 给 3.8.8 用：3.5.2 的 Simple 组装器只存 2 个局部对角点，右上角取 `data` 最后一项；3.8.8 存 4 个局部顶点，右上角是 `data[3]`。
+
+| 文件 | 职责 |
+| --- | --- |
+| `RectClippedSprite_V2.ts` | 3.5.2 裁剪组件，本工程使用 |
+| `RectClippedSprite.ts` | 3.8.8 裁剪组件 |
+| `技术.md` | 顶点布局、UV 插值与手算示例 |
+
+接入：
+
+1. 保留 `ScrollView → View → Content`。
+2. 要裁的图片换成 `RectClippedSprite_V2`，类型选 **Simple**，把 View 的 `UITransform` 拖到 `viewport`。多张图可以共用同一个 View。
+3. 去掉 View 上的 `Mask`。
+
+完全在视口外会跳过这次提交。组件只裁自己的图片，Label、子节点和点击范围要另外处理。节点需要和视口轴对齐，XY 缩放为正；旋转、倾斜或负缩放不在计算范围内。原理见 [技术.md](assets/Componts/RectMask/Scritps/技术.md)。
+
+示例场景：`assets/Componts/RectMask/RectMask.scene`。
+
+---
+
+## 7. TiledMap 共享剔除
 
 `ShareCullingTiledMap` 继承引擎 `TiledMap`，图层用 `ShareCullingTiledLayer`。首层自己算视口剔除，其余层直接复用首层的 `_cullingRect`，避免每层各算一遍。
 
@@ -127,7 +152,7 @@ list.initData(data, this.showPrefab, size(600, 80), v2(0.5, 0.5));
 
 ---
 
-## 7. 红点系统
+## 8. 红点系统
 
 路径形如 `Main.Mail.System` 的树。叶子 `SetValue` / `AddValue` 后，数量沿父节点向上汇总。UI 只绑定自己关心的路径。
 
@@ -148,7 +173,7 @@ RedPointSystem.AddValue(RedPointConst.mailAllianceAward, 1);
 
 ---
 
-## 8. 圆形头像遮罩
+## 9. 圆形头像遮罩
 
 `CircleMaskShader` 挂在带 `Sprite` 的节点上，编辑器里可直接看效果。材质走 `mask.effect` / `mask.mtl`。
 
@@ -162,7 +187,7 @@ RedPointSystem.AddValue(RedPointConst.mailAllianceAward, 1);
 
 ---
 
-## 9. 伸缩面板
+## 10. 伸缩面板
 
 `ExpandablePanel` 改变根节点宽或高，用 Viewport 上的矩形 Mask 逐步露出 Item。Item 保持原大小和自身 `active`，收起结束后关闭 Viewport。菜单路径：`自定义组件/UI/ExpandablePanel（伸缩面板）`。
 
@@ -187,7 +212,7 @@ await panel.toggle();
 
 ---
 
-## 10. 进度滑条
+## 11. 进度滑条
 
 `SliderProgress` 用背景条、填充条和滑块表现进度，支持横向、纵向。编辑器里可拖 `value` 预览，运行时才派发回调。预制体：`assets/Componts/Slider/SliderProgress_Horizontal.prefab`。
 
@@ -209,7 +234,7 @@ slider.value = 0.5;
 
 ---
 
-## 11. 页签切换
+## 12. 页签切换
 
 父节点挂 `CustomToggleContainer`，每个页签子节点挂 `CustomToggle`，并指定普通态、选中态两个节点。`pageContents` 与子 Toggle 顺序一致，选中时只激活对应页面。
 
@@ -222,13 +247,13 @@ slider.value = 0.5;
 
 ---
 
-## 12. 位图字体
+## 13. 位图字体
 
 `Core_BitmapFont` 挂在带 `Label` 的节点上。`start` 时写入 `LabelAtlas`、字号、`spacingX` 和 `Overflow`。`Overflow` 为 `SHRINK` 时显示 `lineHeight`，并按该高度改 `UITransform`。
 
 ---
 
-## 13. 引擎扩展
+## 14. 引擎扩展
 
 `assets/CocosExtends.ts` 在运行时挂到引擎原型上，业务脚本里直接调用。
 
@@ -241,7 +266,7 @@ slider.value = 0.5;
 
 ---
 
-## 14. 通用工具
+## 15. 通用工具
 
 `assets/Utils`。
 
@@ -264,6 +289,6 @@ isServerMessageExpired(messageServerTime, currentServerTime);
 
 ---
 
-## 15. 性能笔记
+## 16. 性能笔记
 
-[坐标 Key 拼接性能优化](assets/Knowledge/map_key_拼接性能优化.md)：`update`、寻路、碰撞里不要用 `` `${x}_${y}` `` 当 Map 的 Key。常规地图可直接用上面的 `CoordUtils.packCoord32`；超大地图、定长数组和 16 位短整数见该笔记。
+[坐标 Key 拼接性能优化](assets/Knowledge/map_key_拼接性能优化.md)：`update`、寻路、碰撞里不要用 ``${x}_${y}`` 当 Map 的 Key。常规地图可直接用上面的 `CoordUtils.packCoord32`；超大地图、定长数组和 16 位短整数见该笔记。
