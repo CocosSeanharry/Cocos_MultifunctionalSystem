@@ -1,6 +1,269 @@
+# Cocos 多功能工具集
 
-## 1.Cocos的jps算法+二叉最小堆
+Cocos Creator **3.5.2** 工程，收录寻路、渲染合批、列表、UI 组件与通用工具。各模块独立放在 `assets/` 下，可按目录拷到业务工程使用。
 
-## 2.Spine动画的合批功能。3.5.2版本。其他Cocos版本的合批功能未测试。
+UI 组件集中在 `assets/Componts`。Spine 合批在 3.5.2 上验证过；其他小版本请自行回归。
 
-## 3.滚动列表合批处理
+## 模块一览
+
+| 模块 | 目录 | 示例 | 说明 |
+| --- | --- | --- | --- |
+| JPS 寻路 | `assets/JPS` | `JPS/JPS.scene` | JPS 跳点寻路，开放列表用二叉最小堆 |
+| Spine 合批 | `assets/Componts/BatchSpine/spine-batch` | `demo/SpineTest.scene` | CPU 合批 + GPU Instancing |
+| 滚动列表合批 | `assets/BatchScrollView` | `BatchScrollView.scene` | 图文分层，降低列表 DrawCall |
+| 虚拟滚动列表 | `assets/VScrollView` | `Sences/VScrollViewTest.scene` | 可视区复用 + 渲染分层 |
+| Label 分离合批 | `assets/ViewBatch` | — | 把界面 Label 抽到同一层 |
+| TiledMap 共享剔除 | `assets/Componts/TiledMap` | — | 多层共用首层视口剔除结果 |
+| 红点系统 | `assets/RedPoint` | `RedPoint/RedPoint.scene` | 树形红点，父节点自动汇总 |
+| 圆形头像遮罩 | `assets/HeadShader` | — | Shader 圆形裁切，可调半径与羽化 |
+| 伸缩面板 | `assets/Componts/ExpandablePanel` | 见模块 README | 改变根节点长度，Mask 逐步露出 Item |
+| 进度滑条 | `assets/Componts/Slider` | `SliderProgress_Horizontal.prefab` | 横/竖滑条，支持步长与编辑器预览 |
+| 页签切换 | `assets/Componts/Toggle` | — | 自定义 Toggle，切换前可拦截 |
+| 位图字体 | `assets/Componts/BitmapFont` | — | 给 Label 套 LabelAtlas |
+| 引擎扩展 | `assets/CocosExtends.ts` | — | Node / Spine 常用原型方法 |
+| 通用工具 | `assets/Utils` | — | 向量转换、坐标打包、服务器时钟 |
+| 性能笔记 | `assets/Knowledge` | — | 坐标 Key 零 GC 写法 |
+
+---
+
+## 1. JPS 寻路 + 二叉最小堆
+
+网格跳点寻路。开放列表用 `MinHeap`，比较器决定堆序；节点 f 值变化时重新入堆，弹出时丢掉过期条目（lazy 更新）。
+
+| 文件 | 职责 |
+| --- | --- |
+| `JPS.ts` | 寻路入口 `StartFindPath` |
+| `MinHeap.ts` | 通用二叉最小堆，`push` / `pop` 为 O(log n) |
+| `JpsNode.ts` | 节点、g / h / f、父节点 |
+| `JPSUtils.ts` | 八方向与代价（直线 10、斜向 14） |
+| `MapEditor.ts` | 示例地图：拖起点、终点，点格子设障碍 |
+
+```typescript
+const path = jps.StartFindPath(startPos, endPos, blockPoints);
+// path 为从起点到终点的格子坐标；找不到时返回空数组
+```
+
+`MinHeap` 不依赖寻路，其他优先队列可以直接复用。坐标打包可改用 `assets/Utils/FrameWorkUtils.ts` 里的 `CoordUtils`。
+
+---
+
+## 2. Spine 合批
+
+同屏大量 Spine 时降低 DrawCall。方案在 `assets/Componts/BatchSpine/spine-batch`，详细说明见 [spine-batch/README.md](assets/Componts/BatchSpine/spine-batch/README.md)。
+
+两种接法：
+
+1. **独立 CPU 合批**：把 `sp.Skeleton` 换成 `BatchedSpine`，勾选 `enableBatchTest`。相邻、同图集、同材质的 Spine 会合并 DrawCall，支持 Mask 与实时模式。
+2. **GPU Instancing**：父节点挂 `InstancedSpineBatch`，材质用 `shader/instanced-spine.mtl`；子节点用 `BatchedSpine`，动画缓存设为 `SHARED_CACHE`。不支持 Instancing 的环境会回退到 CPU 合批。
+
+`InstancedSpineBatch` 只接管缓存模式，且节点链路上不能有 Mask。需要裁切或实时骨骼时用方式 1。
+
+示例场景：`assets/Componts/BatchSpine/spine-batch/demo/SpineTest.scene`。
+
+---
+
+## 3. 滚动列表合批
+
+`BatchScrollView` 挂在带 `ScrollView` 的节点上（菜单 `UI/BatchScrollView`）。
+
+启动时把 item 上的图片拆到同级 `followContent`，文字留在原 content。图片节点连续排列，方便引擎合批。滚动时 `followContent` 跟随 content 的世界坐标。
+
+- content 默认取 `view/content`
+- 滚动回调会自动写进 `ScrollView.scrollEvents`
+- 列表项结构变化后调用 `RenderFollowContent()` 重新拆分
+
+---
+
+## 4. 虚拟滚动列表
+
+`LoopList` 只创建可视区附近的 cell，滑出视口后回收显示节点。配合 `RenderAlternative` 可以把 Label、Sprite 抽到同一渲染层，进一步合批。
+
+```typescript
+const list = LoopList.ins<IData>("Mail");
+await list.init(this.scrollView, this.renderLayer, 18);
+list.initData(data, this.showPrefab, size(600, 80), v2(0.5, 0.5));
+```
+
+| 方法 | 作用 |
+| --- | --- |
+| `init(scrollView, renderLayer, cellMaxNum)` | 绑定滚动视图。`cellMaxNum` 建议设为「一屏最多可见数量 × 2 + 2」 |
+| `initData(data, prefab, size, anchor)` | 灌入数据并生成 cell |
+| `pushDatas` / `insertData` / `removeData` | 追加、插入、删除 |
+
+显示节点继承 `ShowNode`，在 `initShow` 里刷新内容，在 `onRecircle` 里释放引用。需要分层时，在对应渲染组件上挂 `RenderAlternative`。
+
+注意：开启 `cellMaxNum` 后只支持单行或单列。被代理节点的父级不要出现 `scaleX` 与 `scaleY` 不一致。
+
+示例：`assets/VScrollView/Sences/TestLoop.ts`。
+
+---
+
+## 5. Label 分离合批
+
+`assets/ViewBatch`。`RenderLabelSplice` 挂在界面根节点上，把子树里的 `Label` 抽到 `LabelContent`，让文字节点连续排列以便合批。
+
+| 属性 / 组件 | 作用 |
+| --- | --- |
+| `isAutoOpen` | `onLoad` 时自动收集 |
+| `LayerUpTo` | `LabelContent` 插到该节点的同级位置 |
+| `LabelSpliceItem.Ignore` | 本节点及子节点都不拆 |
+| `GroupLabels` | 拆出来的 Label 放到以当前节点命名的分组下 |
+| `cosplay_AND_SkipChild` | 自己没有 Label 也当成文字节点搬走，并不再查子节点 |
+
+动态增删节点后调用 `Refresh()`。`Ignore`、`GroupLabels` 要在分离前设好，已搬走的 Label 不会自动重新分组。
+
+---
+
+## 6. TiledMap 共享剔除
+
+`ShareCullingTiledMap` 继承引擎 `TiledMap`，图层用 `ShareCullingTiledLayer`。首层自己算视口剔除，其余层直接复用首层的 `_cullingRect`，避免每层各算一遍。
+
+检查器开关 **按完整图层尺寸剔除**：
+
+- 关闭：按首层实际有瓦片的边界算
+- 开启：按首层完整宽高算，避免首层外圈留空时把其他层裁掉
+
+各共享层的尺寸、偏移和变换需要一致。切换该开关会让视口缓存失效并重新剔除。
+
+---
+
+## 7. 红点系统
+
+路径形如 `Main.Mail.System` 的树。叶子 `SetValue` / `AddValue` 后，数量沿父节点向上汇总。UI 只绑定自己关心的路径。
+
+接入：
+
+1. 在 `RedPointConst` 里增加路径枚举。
+2. 把路径写进 `RedPointSystem.RedPointTreeList`。根必须是 `Main`。
+3. 要显示数字的节点挂 `RedPointCom`，只要红点的节点挂 `RedPointLeafCom`，在检查器里选对应路径。
+4. 业务侧改数量：
+
+```typescript
+RedPointSystem.Init();
+RedPointSystem.SetValue(RedPointConst.mailSystem, 3);
+RedPointSystem.AddValue(RedPointConst.mailAllianceAward, 1);
+```
+
+数量大于 0 才显示；`RedPointCom` 超过 99 显示 `99+`。更短的配置说明见 [RedPoint.md](assets/RedPoint/RedPoint.md)。
+
+---
+
+## 8. 圆形头像遮罩
+
+`CircleMaskShader` 挂在带 `Sprite` 的节点上，编辑器里可直接看效果。材质走 `mask.effect` / `mask.mtl`。
+
+| 属性 | 含义 |
+| --- | --- |
+| `radius` | 圆半径，0 ~ 1 |
+| `feather` | 边缘羽化 |
+| `centerX` / `centerY` | 圆心，默认 0.5 |
+
+组件在 `start` / `onEnable` 时把参数写进材质实例。换图或改尺寸后需要重新启用节点，或自行再调一次材质更新。
+
+---
+
+## 9. 伸缩面板
+
+`ExpandablePanel` 改变根节点宽或高，用 Viewport 上的矩形 Mask 逐步露出 Item。Item 保持原大小和自身 `active`，收起结束后关闭 Viewport。菜单路径：`自定义组件/UI/ExpandablePanel（伸缩面板）`。
+
+默认时长 0.35 秒。展开 cubic-out，收起 cubic-in-out。这是面板伸缩，不提供拖动滚动。
+
+| 方向 | 锚点 | 效果 |
+| --- | --- | --- |
+| Horizontal | `anchorX = 0` | 左端固定，向右展开 |
+| Horizontal | `anchorX = 1` | 右端固定，向左展开 |
+| Vertical | `anchorY = 1` | 上端固定，向下展开 |
+| Vertical | `anchorY = 0` | 下端固定，向上展开 |
+
+```typescript
+const panel = this.node.getComponent(ExpandablePanel);
+await panel.expand();
+await panel.collapse();
+await panel.setExpanded(true, false); // 跳过动画，仍执行回调
+await panel.toggle();
+```
+
+`expand` / `collapse` / `setExpanded` / `toggle` 返回 `Promise<boolean>`。忙碌、取消或等待回调失败时为 `false`。节点搭建、状态图和回调顺序见 [ExpandablePanel/README.md](assets/Componts/ExpandablePanel/README.md)。
+
+---
+
+## 10. 进度滑条
+
+`SliderProgress` 用背景条、填充条和滑块表现进度，支持横向、纵向。编辑器里可拖 `value` 预览，运行时才派发回调。预制体：`assets/Componts/Slider/SliderProgress_Horizontal.prefab`。
+
+| 属性 | 作用 |
+| --- | --- |
+| `minValue` / `maxValue` | 数值范围 |
+| `step` | 步长，`0` 表示不限制 |
+| `precision` | 回调取值的小数位数，`0` 为整数，`-1` 不处理 |
+| `direction` | `Horizontal` 或 `Vertical` |
+
+背景响应按下，滑块响应拖动。数值变化：
+
+```typescript
+slider.onValueChanged = (val: number) => { /* 可登记多个 */ };
+slider.value = 0.5;
+```
+
+填充和滑块位置按背景中心向两侧计算，背景锚点需要在中心。
+
+---
+
+## 11. 页签切换
+
+父节点挂 `CustomToggleContainer`，每个页签子节点挂 `CustomToggle`，并指定普通态、选中态两个节点。`pageContents` 与子 Toggle 顺序一致，选中时只激活对应页面。
+
+- `defaultIndex`：启动时选中的下标
+- `beforeCheckEvents`：切换前检查。回调里调用 `setTogglePermission(false)` 可拦住本次切换
+- `checkedEvents`：切换成功，参数为新下标
+- `selectToggle(index, force)`：`force` 为 true 时跳过检查直接切
+
+再次点当前页不会重复派发。
+
+---
+
+## 12. 位图字体
+
+`Core_BitmapFont` 挂在带 `Label` 的节点上。`start` 时写入 `LabelAtlas`、字号、`spacingX` 和 `Overflow`。`Overflow` 为 `SHRINK` 时显示 `lineHeight`，并按该高度改 `UITransform`。
+
+---
+
+## 13. 引擎扩展
+
+`assets/CocosExtends.ts` 在运行时挂到引擎原型上，业务脚本里直接调用。
+
+| API | 作用 |
+| --- | --- |
+| `node.getOrAddComponent(Type)` | 有组件就返回，没有就 `addComponent` |
+| `node.getChildByName_Component(name, Type)` | 按子节点名取组件，没有则挂上；子节点不存在返回 `null` |
+| `skeleton.safeSetSkeletonData(data)` | 先失活并清理旧渲染数据，再换 `SkeletonData`，避免替换时报错 |
+| `myInfo` / `myWarn` / `myError` | 调试日志。`DEBUG` 下保留真实调用栈 |
+
+---
+
+## 14. 通用工具
+
+`assets/Utils`。
+
+**FrameWorkUtils.ts**
+
+- `VecoUtils.v2ToV3` / `v3ToV2`：向量互转，传入 `out` 可复用对象，避免 GC
+- `CoordUtils.packCoord32` / `unpackX32` / `unpackY32`：二维整数打成 int32，X 高 16 位、Y 低 16 位，范围 `-32768 ~ 32767`
+
+**ServerClock.ts**
+
+用服务器时间校准，之后靠 `performance.now()` 往前走，不读 `Date.now()`，避免玩家改系统时间导致时钟跳变。
+
+```typescript
+gameServerClock.sync(serverTimestamp);
+const now = gameServerClock.now();
+isServerMessageExpired(messageServerTime, currentServerTime);
+```
+
+时间戳支持 number、string。无效时间戳视为未过期，用来兼容没带服务器时间的旧协议。默认有效期 `BOOST_MESSAGE_VALIDITY_MS`（10 秒）。
+
+---
+
+## 15. 性能笔记
+
+[坐标 Key 拼接性能优化](assets/Knowledge/map_key_拼接性能优化.md)：`update`、寻路、碰撞里不要用 `` `${x}_${y}` `` 当 Map 的 Key。常规地图可直接用上面的 `CoordUtils.packCoord32`；超大地图、定长数组和 16 位短整数见该笔记。

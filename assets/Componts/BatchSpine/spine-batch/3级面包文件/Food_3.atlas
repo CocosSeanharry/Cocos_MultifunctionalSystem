@@ -1,0 +1,27 @@
+
+Food_3.png
+size: 144,91
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+mianbaopian3
+  rotate: false
+  xy: 2, 40
+  size: 89, 49
+  orig: 89, 49
+  offset: 0, 0
+  index: -1
+mianbaopian3_1
+  rotate: false
+  xy: 2, 2
+  size: 87, 36
+  orig: 87, 36
+  offset: 0, 0
+  index: -1
+mianbaopian3_2
+  rotate: true
+  xy: 93, 12
+  size: 77, 49
+  orig: 77, 49
+  offset: 0, 0
+  index: -1

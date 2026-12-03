@@ -1,0 +1,27 @@
+
+Food_2.png
+size: 83,156
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+mianbaopian2
+  rotate: false
+  xy: 2, 2
+  size: 77, 47
+  orig: 77, 47
+  offset: 0, 0
+  index: -1
+mianbaopian2_1
+  rotate: false
+  xy: 2, 99
+  size: 75, 55
+  orig: 76, 55
+  offset: 0, 0
+  index: -1
+mianbaopian2_2
+  rotate: false
+  xy: 2, 51
+  size: 79, 46
+  orig: 79, 47
+  offset: 0, 0
+  index: -1

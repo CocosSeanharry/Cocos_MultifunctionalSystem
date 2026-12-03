@@ -1,0 +1,62 @@
+
+Food_1.png
+size: 86,304
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+mianbaopian1
+  rotate: false
+  xy: 2, 225
+  size: 80, 77
+  orig: 80, 77
+  offset: 0, 0
+  index: -1
+mianbaopian1_1
+  rotate: true
+  xy: 2, 131
+  size: 27, 80
+  orig: 29, 80
+  offset: 1, 0
+  index: -1
+mianbaopian1_2
+  rotate: true
+  xy: 2, 195
+  size: 28, 82
+  orig: 28, 83
+  offset: 0, 1
+  index: -1
+mianbaopian1_3
+  rotate: true
+  xy: 2, 99
+  size: 30, 72
+  orig: 30, 72
+  offset: 0, 0
+  index: -1
+mianbaopian1_4
+  rotate: true
+  xy: 2, 32
+  size: 31, 62
+  orig: 31, 62
+  offset: 0, 0
+  index: -1
+mianbaopian1_5
+  rotate: true
+  xy: 2, 65
+  size: 32, 65
+  orig: 32, 65
+  offset: 0, 0
+  index: -1
+mianbaopian1_6
+  rotate: true
+  xy: 2, 160
+  size: 33, 67
+  orig: 33, 67
+  offset: 0, 0
+  index: -1
+mianbaopian1_7
+  rotate: true
+  xy: 2, 2
+  size: 28, 60
+  orig: 28, 60
+  offset: 0, 0
+  index: -1

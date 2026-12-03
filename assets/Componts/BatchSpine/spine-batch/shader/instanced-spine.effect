@@ -1,0 +1,74 @@
+CCEffect %{
+  techniques:
+  - passes:
+    - vert: instanced-spine-vs:vert
+      frag: instanced-spine-fs:frag
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one_minus_src_alpha
+          blendDstAlpha: one_minus_src_alpha
+      rasterizerState:
+        cullMode: none
+      properties:
+        alphaThreshold: { value: 0.5 }
+}%
+
+CCProgram instanced-spine-vs %{
+  precision highp float;
+  #include <cc-global>
+  #include <cc-local>
+
+  in vec3 a_position;
+  in vec2 a_texCoord;
+  in vec4 a_color;
+  in vec4 a_color2;
+  in vec4 a_instancedTransform0;
+  in vec4 a_instancedTransform1;
+  in vec4 a_instancedColor;
+
+  out vec4 v_light;
+  out vec4 v_dark;
+  out vec2 uv0;
+
+  vec4 vert () {
+    vec2 localPosition = vec2(
+      dot(a_instancedTransform0.xy, a_position.xy) + a_instancedTransform1.x,
+      dot(a_instancedTransform0.zw, a_position.xy) + a_instancedTransform1.y
+    );
+    vec4 position = cc_matWorld * vec4(localPosition, a_position.z, 1.0);
+    uv0 = a_texCoord;
+    v_light = a_color * a_instancedColor;
+    v_dark = vec4(
+      a_color2.rgb * a_instancedColor.rgb,
+      max(a_color2.a, a_instancedTransform1.z)
+    );
+    return cc_matViewProj * position;
+  }
+}%
+
+CCProgram instanced-spine-fs %{
+  precision highp float;
+  #include <alpha-test>
+
+  in vec4 v_light;
+  in vec4 v_dark;
+  in vec2 uv0;
+
+  #pragma builtin(local)
+  layout(set = 2, binding = 11) uniform sampler2D cc_spriteTexture;
+
+  vec4 frag () {
+    vec4 texColor = texture(cc_spriteTexture, uv0);
+    vec4 outputColor;
+    outputColor.a = texColor.a * v_light.a;
+    outputColor.rgb = ((texColor.a - 1.0) * v_dark.a + 1.0 - texColor.rgb)
+      * v_dark.rgb + texColor.rgb * v_light.rgb;
+    ALPHA_TEST(outputColor);
+    return outputColor;
+  }
+}%
