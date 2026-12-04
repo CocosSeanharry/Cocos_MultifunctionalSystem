@@ -1,0 +1,110 @@
+{
+  "enabled": true,
+  "activeEnvironment": "testing",
+  "activePreset": "wechat-mini-game",
+  "version": "2.0.0",
+  "buildNumber": 1,
+  "wechatOssBaseUrl": "http://yzr-sud-public.oss-cn-beijing.aliyuncs.com/package",
+  "webOssBaseUrl": "http://yzr-sud-public.oss-cn-beijing.aliyuncs.com/package",
+  "environments": {
+    "testing": {
+      "label": "测试版",
+      "buildSettings": {
+        "presets": {
+          "web-mobile": {
+            "debug": true,
+            "md5Cache": true,
+            "sourceMaps": true,
+            "outputName": "web-mobile"
+          },
+          "wechat-mini-game": {
+            "debug": true,
+            "md5Cache": true,
+            "sourceMaps": true,
+            "outputName": "wechatgame"
+          }
+        },
+        "wechatPackaging": {
+          "is_fatPacker": false,
+          "is_TestPacker": true,
+          "is_fat": true,
+          "upload_dev_path": "Cocos_MultifunctionalSystem"
+        },
+        "webMobilePackaging": {
+          "is_localPacke": true,
+          "upload_dev_path": "Cocos_MultifunctionalSystem",
+          "nginx_target_dir": "D:\\nginx-1.26.3\\html\\Cocos_MultifunctionalSystem"
+        }
+      }
+    },
+    "production": {
+      "label": "正式版",
+      "buildSettings": {
+        "presets": {
+          "web-mobile": {
+            "debug": false,
+            "md5Cache": true,
+            "sourceMaps": false,
+            "outputName": "web-mobile"
+          },
+          "wechat-mini-game": {
+            "debug": false,
+            "md5Cache": true,
+            "sourceMaps": false,
+            "outputName": "wechatgame"
+          }
+        },
+        "wechatPackaging": {
+          "is_fatPacker": true,
+          "is_TestPacker": false,
+          "is_fat": true,
+          "upload_dev_path": "Cocos_MultifunctionalSystem"
+        },
+        "webMobilePackaging": {
+          "is_localPacke": false,
+          "upload_dev_path": "Cocos_MultifunctionalSystem",
+          "nginx_target_dir": "D:\\nginx-1.26.3\\html\\Cocos_MultifunctionalSystem"
+        }
+      }
+    }
+  },
+  "presets": {
+    "web-mobile": {
+      "platform": "web-mobile",
+      "debug": true,
+      "md5Cache": true,
+      "sourceMaps": true,
+      "outputName": "web-mobile"
+    },
+    "wechat-mini-game": {
+      "platform": "wechatgame",
+      "debug": true,
+      "md5Cache": true,
+      "sourceMaps": true,
+      "outputName": "wechatgame"
+    }
+  },
+  "packaging": {
+    "wechat": {
+      "is_fatPacker": false,
+      "is_TestPacker": true,
+      "is_fat": true,
+      "upload_dev_path": "Cocos_MultifunctionalSystem"
+    },
+    "webMobile": {
+      "is_localPacke": true,
+      "upload_dev_path": "Cocos_MultifunctionalSystem",
+      "nginx_target_dir": "D:\\nginx-1.26.3\\html\\Cocos_MultifunctionalSystem"
+    }
+  },
+  "preBuildChecks": {
+    "scene": false,
+    "resources": false,
+    "language": false,
+    "failOnError": false
+  },
+  "languageSourceDir": "assets/CommonRes/LanguageConfig",
+  "additionalFiles": [],
+  "buildHistoryEnabled": false,
+  "versionInfoFile": "version.json"
+}

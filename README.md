@@ -18,9 +18,12 @@ UI 组件集中在 `assets/Componts`。Spine 合批在 3.5.2 上验证过；其�
 | 滚动列表合批 | `assets/BatchScrollView` | `BatchScrollView.scene` | 图文分层，降低列表 DrawCall |
 | 虚拟滚动列表 | `assets/VScrollView` | `Sences/VScrollViewTest.scene` | 可视区复用 + 渲染分层 |
 | Label 分离合批 | `assets/ViewBatch` | — | 把界面 Label 抽到同一层 |
-| 矩形裁剪 | `assets/Componts/RectMask` | `RectMask/RectMask.scene` | 改顶点和 UV 裁掉视口外区域，避免 Mask 打断合批 |
+| 矩形裁剪 | `assets\Componts\Sprite\RectMask` | `RectMask/RectMask.scene` | 改顶点和 UV 裁掉视口外区域，避免 Mask 打断合批 |
 | TiledMap 共享剔除 | `assets/Componts/TiledMap` | — | 多层共用首层视口剔除结果 |
+| 多图集图片合批 | `assets\Componts\Sprite\MultiTexture_Sprite` | `NoColorSprite.ts` | 把图片的Color属性移除减少计算量 |
+| 移除Color的图片 | `assets\Componts\Sprite\NoColorSprite` | `MultiTexture2d.ts` | 不同图集的图片合批优化DC |
 | 性能笔记 | `assets/Knowledge` | — | 坐标 Key 零 GC 写法 |
+
 
 ### UI 组件
 
@@ -167,6 +170,8 @@ list.initData(data, this.showPrefab, size(600, 80), v2(0.5, 0.5));
 ---
 
 ## 7. TiledMap 共享剔除
+
+> 来源：[江南百景图](https://forum.cocos.org/t/topic/134525)
 
 `ShareCullingTiledMap` 继承引擎 `TiledMap`，图层用 `ShareCullingTiledLayer`。首层自己算视口剔除，其余层直接复用首层的 `_cullingRect`，避免每层各算一遍。
 
@@ -319,3 +324,15 @@ isServerMessageExpired(messageServerTime, currentServerTime);
 ## 16. 性能笔记
 
 [坐标 Key 拼接性能优化](assets/Knowledge/map_key_拼接性能优化.md)：`update`、寻路、碰撞里不要用 ``${x}_${y}`` 当 Map 的 Key。常规地图可直接用上面的 `CoordUtils.packCoord32`；超大地图、定长数组和 16 位短整数见该笔记。
+
+
+## 17. 多图集合批
+
+在顶点相关的计算里面添加了 if 判断，性能上不一定好，在只因为一个图集导致了DC跳变很大的情况下可以用
+
+
+## 18. 移除Color的图片
+
+> 来自：[江南百景图](https://forum.cocos.org/t/topic/135235)
+
+性能待定，实测好像差不多
