@@ -20,9 +20,9 @@ UI 组件集中在 `assets/Componts`。Spine 合批在 3.5.2 上验证过；其�
 | Label 分离合批 | `assets/ViewBatch` | — | 把界面 Label 抽到同一层 |
 | 矩形裁剪 | `assets\Componts\Sprite\RectMask` | `RectMask/RectMask.scene` | 改顶点和 UV 裁掉视口外区域，避免 Mask 打断合批 |
 | TiledMap 共享剔除 | `assets/Componts/TiledMap` | — | 多层共用首层视口剔除结果 |
-| 多图集图片合批 | `assets\Componts\Sprite\MultiTexture_Sprite` | `MultiTexture2d.ts` | 把图片的Color属性移除减少计算量 |
-| 移除Color的图片 | `assets\Componts\Sprite\NoColorSprite` | `NoColorSprite.ts` | 不同图集的图片合批优化DC |
-| 性能笔记 | `assets/Knowledge` | — | 坐标 Key 零 GC 写法 |
+| 多图集图片合批 | `assets\Componts\Sprite\MultiTexture_Sprite` | `MultiTexture2d.ts` | 不同图集的图片合批优化DC |
+| 移除Color的图片 | `assets\Componts\Sprite\NoColorSprite` | `NoColorSprite.ts` |  把图片的Color属性移除减少计算量 |
+| 性能笔记 | `assets/Knowledge` | — | 1.坐标 Key 零 GC 写法 2.引擎缺陷：Widget组件和Spirte(九宫格) |
 
 
 ### UI 组件
