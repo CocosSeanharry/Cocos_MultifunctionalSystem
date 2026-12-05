@@ -6,13 +6,25 @@ Cocos Creator **3.5.2** 工程，按性能优化、UI 组件、其他系统和�
 
 UI 组件集中在 `assets/Componts`。Spine 合批在 3.5.2 上验证过；其他小版本请自行回归。
 
-## 开源许可证
+## 开源协议与商业授权边界
 
 本项目自有代码采用 GNU 通用公共许可证第 3 版（`GPL-3.0-only`）。第三方代码和素材适用各自的许可条款。详见 [英文原文](LICENSE) 和 [中英对照](LICENSE.bilingual.md)。
 
-### BatchSpine 商业许可
+### GitHub 与 Cocos Store 版本
 
-如需在闭源商业项目中使用 Spine 合批组件，可在 Cocos Store 单独购买 [BatchSpine 商业许可](https://store.cocos.com/app/detail/8799)。购买授权仅覆盖 [`assets/Componts/BatchSpine`](assets/Componts/BatchSpine) 下的 BatchSpine 组件。授权条款详见商品页。
+- **GitHub 开源版**提供 BatchSpine 核心源码、测试示例和使用说明，可按 GPL-3.0 学习、测试和开发。
+- **Cocos Store 商店版**提供可直接运行的完整示例场景（Demo Scene）、配套配置和详细使用文档，并附带 **BatchSpine 闭源商业项目授权**。购买者可通过商品页联系作者获取技术支持。 [查看商品详情](https://store.cocos.com/app/detail/8799)
+
+| 使用场景 | 获取渠道 | 协议约束 |
+| --- | --- | --- |
+| **个人学习 / 私下测试** | GitHub 免费下载 | 按 GPL-3.0 使用。私下使用或修改时无需公开源码。 |
+| **分发开源游戏 / 开源项目** | GitHub 免费下载 | 分发受 GPL-3.0 覆盖的衍生作品时，须按 GPL-3.0 许可整个受覆盖作品，并向接收者提供对应源码。 |
+| **闭源商业游戏 / 商业应用** | **[Cocos Store 付费购买](https://store.cocos.com/app/detail/8799)** | 商业授权仅覆盖 [`assets/Componts/BatchSpine`](assets/Componts/BatchSpine) 下的 BatchSpine 组件。仓库其他自有组件仍按 GPL-3.0 提供，购买 BatchSpine 不授予这些组件的闭源分发权。 |
+
+### 声明
+
+1. 对外分发受 GPL-3.0 覆盖的衍生作品时，须遵守 GPL-3.0 的许可和对应源码义务，或事先取得覆盖所用组件的有效商业授权。
+2. Cocos Store 的 BatchSpine 商业授权仅限购买者在自行开发的游戏或应用中集成使用。通过该商业授权取得的源码不得倒卖、转售或公开分发。具体授权条款见 [Cocos Store 商品页](https://store.cocos.com/app/detail/8799)。
 
 ## 模块一览
 

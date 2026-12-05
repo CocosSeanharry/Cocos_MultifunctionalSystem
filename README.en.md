@@ -6,13 +6,25 @@ This Cocos Creator **3.5.2** project collects performance optimizations, UI comp
 
 Most UI components are under `assets/Componts`. Spine batching was verified on 3.5.2. Run your own regression checks before using it on another patch release.
 
-## License
+## License & Commercial Use
 
 The project's own code is licensed under the GNU General Public License, version 3 only (`GPL-3.0-only`). Third-party code and assets are subject to their respective licenses. [License text](LICENSE) · [English and Simplified Chinese side by side](LICENSE.bilingual.md)
 
-### BatchSpine commercial license
+### GitHub and Cocos Store editions
 
-For use in closed-source commercial projects, purchase a [BatchSpine commercial license on Cocos Store](https://store.cocos.com/app/detail/8799). The purchased license covers only the BatchSpine component under [`assets/Componts/BatchSpine`](assets/Componts/BatchSpine). See the product page for the license terms.
+- **GitHub open-source edition** includes the core BatchSpine source code, a test demo, and usage instructions for learning, testing, and development under GPL-3.0.
+- **Cocos Store edition** includes a complete runnable demo scene, accompanying configuration, detailed documentation, and a **BatchSpine license for closed-source commercial projects**. Buyers can contact the author for technical support through the product listing. [Product details](https://store.cocos.com/app/detail/8799)
+
+| Use case | Where to get it | License terms |
+| --- | --- | --- |
+| **Personal learning / private testing** | Free download from GitHub | Use under GPL-3.0. Private use or modification does not require making the source code public. |
+| **Distributing open-source games or projects** | Free download from GitHub | When distributing a derivative work covered by GPL-3.0, license the covered work as a whole under GPL-3.0 and make its Corresponding Source available to recipients. |
+| **Closed-source commercial games or applications** | **[Buy on Cocos Store](https://store.cocos.com/app/detail/8799)** | The commercial license covers only BatchSpine under [`assets/Componts/BatchSpine`](assets/Componts/BatchSpine). Other first-party components remain available under GPL-3.0. Purchasing BatchSpine grants no closed-source distribution rights for those components. |
+
+### License notices
+
+1. Distributing a derivative work covered by GPL-3.0 requires complying with its licensing and Corresponding Source obligations or obtaining a separate commercial license that covers the components used.
+2. The Cocos Store BatchSpine license covers integration into games or applications developed by the buyer. The buyer may not resell or publicly redistribute the source code obtained under that commercial license. See the [Cocos Store product listing](https://store.cocos.com/app/detail/8799) for the applicable terms.
 
 ## Module overview
 
