@@ -1,12 +1,14 @@
 # Cocos 多功能工具集
 
+简体中文 · [English](README.en.md)
+
 Cocos Creator **3.5.2** 工程，按性能优化、UI 组件、其他系统和基础工具收录。各模块独立放在 `assets/` 下，可按目录拷到业务工程使用。
 
 UI 组件集中在 `assets/Componts`。Spine 合批在 3.5.2 上验证过；其他小版本请自行回归。
 
 ## 开源许可证
 
-本项目自有代码采用 GNU 通用公共许可证第 3 版（`GPL-3.0-only`）。第三方代码和素材适用各自的许可条款。许可证全文见 [LICENSE](LICENSE)。
+本项目自有代码采用 GNU 通用公共许可证第 3 版（`GPL-3.0-only`）。第三方代码和素材适用各自的许可条款。详见 [英文原文](LICENSE) 和 [中英对照](LICENSE.bilingual.md)。
 
 ## 模块一览
 
@@ -167,9 +169,9 @@ list.initData(data, this.showPrefab, size(600, 80), v2(0.5, 0.5));
 2. 要裁的图片换成 `RectClippedSprite_V2`，类型选 **Simple**，把 View 的 `UITransform` 拖到 `viewport`。多张图可以共用同一个 View。
 3. 去掉 View 上的 `Mask`。
 
-完全在视口外会跳过这次提交。组件只裁自己的图片，Label、子节点和点击范围要另外处理。节点需要和视口轴对齐，XY 缩放为正；旋转、倾斜或负缩放不在计算范围内。原理见 [技术.md](assets/Componts/RectMask/Scritps/技术.md)。
+完全在视口外会跳过这次提交。组件只裁自己的图片，Label、子节点和点击范围要另外处理。节点需要和视口轴对齐，XY 缩放为正；旋转、倾斜或负缩放不在计算范围内。原理见 [技术.md](assets/Componts/Sprite/RectMask/Scritps/技术.md)。
 
-示例场景：`assets/Componts/RectMask/RectMask.scene`。
+示例场景：`assets/Componts/Sprite/RectMask/RectMask.scene`。
 
 ---
 
