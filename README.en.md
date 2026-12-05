@@ -10,6 +10,10 @@ Most UI components are under `assets/Componts`. Spine batching was verified on 3
 
 The project's own code is licensed under the GNU General Public License, version 3 only (`GPL-3.0-only`). Third-party code and assets are subject to their respective licenses. [License text](LICENSE) · [English and Simplified Chinese side by side](LICENSE.bilingual.md)
 
+### BatchSpine commercial license
+
+For use in closed-source commercial projects, purchase a [BatchSpine commercial license on Cocos Store](https://store.cocos.com/app/detail/8799). The purchased license covers only the BatchSpine component under [`assets/Componts/BatchSpine`](assets/Componts/BatchSpine). See the product page for the license terms.
+
 ## Module overview
 
 The tables group modules by their primary purpose. The detailed sections follow the original module order.

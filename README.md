@@ -10,6 +10,10 @@ UI 组件集中在 `assets/Componts`。Spine 合批在 3.5.2 上验证过；其�
 
 本项目自有代码采用 GNU 通用公共许可证第 3 版（`GPL-3.0-only`）。第三方代码和素材适用各自的许可条款。详见 [英文原文](LICENSE) 和 [中英对照](LICENSE.bilingual.md)。
 
+### BatchSpine 商业许可
+
+如需在闭源商业项目中使用 Spine 合批组件，可在 Cocos Store 单独购买 [BatchSpine 商业许可](https://store.cocos.com/app/detail/8799)。购买授权仅覆盖 [`assets/Componts/BatchSpine`](assets/Componts/BatchSpine) 下的 BatchSpine 组件。授权条款详见商品页。
+
 ## 模块一览
 
 后面的章节仍按原顺序展开。分类只看这个模块主要解决什么问题。
