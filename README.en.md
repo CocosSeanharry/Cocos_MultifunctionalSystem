@@ -44,6 +44,7 @@ Batching, viewport culling, list virtualization, and techniques that reduce allo
 | Shared TiledMap culling | `assets/Componts/TiledMap` | — | Reuse the first layer's viewport culling bounds |
 | Multi-atlas sprite batching | `assets/Componts/Sprite/MultiTexture_Sprite` | `MultiTexture2d.ts` | Batch sprites from different atlases to reduce draw calls |
 | Sprite without vertex color | `assets/Componts/Sprite/NoColorSprite` | `NoColorSprite.ts` | Remove the color attribute to reduce calculations |
+| 2D cross-parent sorting | `assets/Componts/Sort2D` | See the module notes | Hook `Batcher2D.walk` for cross-parent 2D sorting and layered batching |
 | Performance notes | `assets/Knowledge` | — | Allocation-free coordinate keys and engine issues involving Widget and nine-sliced sprites |
 
 ### UI components
@@ -345,3 +346,24 @@ The implementation adds conditional checks to the vertex calculations, so the pe
 ## 18. Sprite without vertex color
 
 The performance impact is still undetermined. Initial measurements showed little difference. [Source on the Cocos forum](https://forum.cocos.org/t/topic/135235)
+
+---
+
+## 19. 2D cross-parent sorting (Sort2D)
+
+`assets/Componts/Sort2D` targets Cocos Creator **3.5.2** (Web and mini-game JS render pipelines). It hooks `Batcher2D.prototype.walk` at runtime to support cross-parent 2D draw-order interleaving and layered batching without modifying engine source code.
+
+| File | Responsibility |
+| --- | --- |
+| `SortingScope2D.ts` | Attach to a world or combat container root to bound the sorting scope and flush its sorted queue when traversal ends |
+| `Sorting2D.ts` | Attach to nodes that need cross-parent ordering or layered batching using `sortingLayer` and `sortingOrder` |
+| `sorting2d_notes.md` | Layer layout examples, pitfalls, batching tips, and a pre-release checklist |
+
+The combined key is `sortingLayer * 100000 + sortingOrder`, with traversal order preserved as a stable tie-breaker. Nested `Sorting2D` descendants (such as a character's shadow or HP bar) detach into their own layer while preserving parent `UIOpacity`.
+
+```typescript
+// 2.5D Y-axis occlusion (update when the node moves)
+sorting2D.sortingOrder = -Math.round(this.node.worldPosition.y);
+```
+
+Always pair `Sorting2D` with a `SortingScope2D` container so sorted nodes do not render over outer UI. Do not sort across a `Mask`. Sorting affects render order only, not touch hit-testing, and the hook runs only at runtime (`!EDITOR`). [Usage notes](assets/Componts/Sort2D/sorting2d_notes.md)

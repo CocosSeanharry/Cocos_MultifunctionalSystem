@@ -44,6 +44,7 @@ UI 组件集中在 `assets/Componts`。Spine 合批在 3.5.2 上验证过；其�
 | TiledMap 共享剔除 | `assets/Componts/TiledMap` | — | 多层共用首层视口剔除结果 |
 | 多图集图片合批 | `assets\Componts\Sprite\MultiTexture_Sprite` | `MultiTexture2d.ts` | 不同图集的图片合批优化DC |
 | 移除Color的图片 | `assets\Componts\Sprite\NoColorSprite` | `NoColorSprite.ts` |  把图片的Color属性移除减少计算量 |
+| 2D 跨父节点排序 | `assets/Componts/Sort2D` | 见模块文档 | Hook `Batcher2D.walk`，跨父节点穿插渲染与分层合批 |
 | 性能笔记 | `assets/Knowledge` | — | 1.坐标 Key 零 GC 写法 2.引擎缺陷：Widget组件和Spirte(九宫格) |
 
 
@@ -358,3 +359,24 @@ isServerMessageExpired(messageServerTime, currentServerTime);
 > 来自：[江南百景图](https://forum.cocos.org/t/topic/135235)
 
 性能待定，实测好像差不多
+
+---
+
+## 19. 2D 跨父节点排序（Sort2D）
+
+`assets/Componts/Sort2D`。面向 Cocos Creator **3.5.2**（Web / 小游戏 JS 渲染管线），通过运行时 Hook `Batcher2D.prototype.walk` 实现跨父节点穿插渲染与分层合批，无需修改引擎源码。
+
+| 文件 | 职责 |
+| --- | --- |
+| `SortingScope2D.ts` | 挂在战斗层 / 世界容器根节点，限定排序作用域，遍历结束即提交排序队列 |
+| `Sorting2D.ts` | 挂在需要跨父节点排序或分层合批的节点上，按 `sortingLayer` / `sortingOrder` 排序 |
+| `sorting2d_notes.md` | 层级规划、避坑指南、合批优化与上线自检清单 |
+
+综合权重为 `sortingLayer * 100000 + sortingOrder`，同权重保持遍历稳定顺序。支持嵌套 `Sorting2D`（如角色子节点中的阴影、血条可脱离父节点分别参与全局分层合批），并正确传递父级 `UIOpacity`。
+
+```typescript
+// 2.5D 按 Y 轴实时遮挡（位置变化时更新）
+sorting2D.sortingOrder = -Math.round(this.node.worldPosition.y);
+```
+
+注意：必须配合 `SortingScope2D` 隔离作用域，避免盖住外层 UI；不要跨 `Mask` 排序；只改渲染顺序不改触摸命中顺序；Hook 默认仅在运行时生效，编辑器中看不到跨父节点排序效果。详见 [sorting2d_notes.md](assets/Componts/Sort2D/sorting2d_notes.md)。
